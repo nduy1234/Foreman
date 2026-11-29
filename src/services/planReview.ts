@@ -1,6 +1,8 @@
 import { z } from 'zod';
 import { completeStructured, LlmProvider, MODELS } from '../lib/llm';
 import { LlmFinding, ProjectMeta, Rule } from '../lib/schemas';
+import { explainApplicability } from './review/applicability';
+import { createEvidenceVerifier, findUnsupportedNumbers, verifyQuote } from './review/evidence';
 
 /**
  * Plan-vs-code review engine (pure: no Forge storage or Jira calls here).
@@ -28,6 +30,24 @@ export interface ReviewFinding {
   confidence: number;
   suggestedFix: string;
   reasoning: string;
+  /**
+   * Where the quote was located (additive; not persisted by `saveReview`). Locating a quote shows what the
+   * sheet says; it is not a determination that the sheet complies with the rule.
+   */
+  evidence?: EvidenceReference;
+  /** Machine-readable cautions, e.g. "ambiguous_quote", "unsupported_numbers:44,112". */
+  warnings?: string[];
+  /** Set when validation softened the model's status (only ever pass -> needs_review). */
+  downgradedFrom?: 'pass';
+}
+
+export interface EvidenceReference {
+  sheetId?: string;
+  match: 'exact' | 'normalized' | 'ambiguous';
+  occurrences: number;
+  /** Character range in the original sheet text (end exclusive); the first match when ambiguous. */
+  start: number;
+  end: number;
 }
 
 export interface RejectedFinding {
@@ -35,6 +55,8 @@ export interface RejectedFinding {
   status: string;
   reason: 'no_evidence' | 'quote_not_in_source' | 'not_applicable' | 'unknown_rule' | 'missing';
   quote?: string;
+  /** For quote_not_in_source: why the quote could not be located (see MissingReason). */
+  detail?: string;
 }
 
 export interface ReviewResult {
@@ -48,18 +70,12 @@ export interface ReviewResult {
 
 // ---------- rule selection ----------
 
+export { explainApplicability } from './review/applicability';
+export type { ApplicabilityCode, ApplicabilityReason, ApplicabilityResult } from './review/applicability';
+
+/** Boolean view of `explainApplicability` (same signature as before the hardening work). */
 export function ruleApplies(rule: Rule, meta: ProjectMeta, discipline?: string | null): boolean {
-  const w = rule.appliesWhen;
-  if (discipline && rule.disciplines.length && !rule.disciplines.includes(discipline as never)) return false;
-  if (w.occupancy?.length && !w.occupancy.some((o) => meta.occupancy.includes(o))) return false;
-  if (w.minStories !== undefined && meta.stories < w.minStories) return false;
-  if (w.maxStories !== undefined && meta.stories > w.maxStories) return false;
-  if (w.sprinklered !== undefined && meta.sprinklered !== w.sprinklered) return false;
-  if (w.constructionTypes?.length) {
-    const ct = meta.constructionType.toLowerCase();
-    if (!w.constructionTypes.some((t) => ct.includes(t.toLowerCase()))) return false;
-  }
-  return true;
+  return explainApplicability(rule, meta, discipline).included;
 }
 
 export function selectRules(rules: Rule[], meta: ProjectMeta, discipline?: string | null): Rule[] {
@@ -80,31 +96,32 @@ export function normalizeForMatch(s: string): string {
 }
 
 /**
- * True when the quote appears verbatim (after normalization) in the source.
- * Quotes elided with "..." must have every segment present, in order.
+ * True when the quote can be located in the source (see `verifyQuote` for the exact / normalized /
+ * ambiguous / missing distinction). Quotes elided with "..." must have every segment present, in order.
+ * A located quote is evidence of what the sheet says, never proof of code compliance.
  */
 export function quoteFoundIn(quote: string, source: string): boolean {
-  const q = normalizeForMatch(quote).replace(/^["']|["']$/g, '').replace(/[.;,:]+$/, '');
-  if (q.length < 8) return false;
-  const src = normalizeForMatch(source);
-  const segments = q
-    .split(/\s*(?:\.\.\.|…)\s*/)
-    .map((x) => x.trim())
-    .filter((x) => x.length > 0);
-  let from = 0;
-  for (const seg of segments) {
-    const at = src.indexOf(seg, from);
-    if (at < 0) return false;
-    from = at + seg.length;
-  }
-  return segments.length > 0;
+  return verifyQuote(quote, source).kind !== 'missing';
 }
 
-export function validateFindings(raw: LlmFinding[], rules: Rule[], sourceText: string): { findings: ReviewFinding[]; rejected: RejectedFinding[] } {
+export interface ValidateOptions {
+  /** Recorded on each finding's `evidence` so a reviewer can jump to the source. */
+  sheetId?: string;
+  /** Extra text (project facts) whose numbers may support the reasoning's numeric claims. */
+  projectFacts?: string;
+}
+
+export function validateFindings(
+  raw: LlmFinding[],
+  rules: Rule[],
+  sourceText: string,
+  opts: ValidateOptions = {},
+): { findings: ReviewFinding[]; rejected: RejectedFinding[] } {
   const byId = new Map(rules.map((r) => [r.id, r]));
   const findings: ReviewFinding[] = [];
   const rejected: RejectedFinding[] = [];
   const seen = new Set<string>();
+  const verify = createEvidenceVerifier(sourceText);
 
   for (const f of raw) {
     const rule = byId.get(f.ruleId);
@@ -123,21 +140,46 @@ export function validateFindings(raw: LlmFinding[], rules: Rule[], sourceText: s
       rejected.push({ ruleId: f.ruleId, status: f.status, reason: 'no_evidence' });
       continue;
     }
-    if (!quoteFoundIn(quote, sourceText)) {
-      rejected.push({ ruleId: f.ruleId, status: f.status, reason: 'quote_not_in_source', quote });
+    const match = verify(quote);
+    if (match.kind === 'missing') {
+      rejected.push({ ruleId: f.ruleId, status: f.status, reason: 'quote_not_in_source', quote, detail: match.reason });
       continue;
     }
+
+    // Conservative handling: a "pass" must rest on evidence that pins down one place and on numbers that
+    // trace back to the sheet. Otherwise it becomes "needs_review" for a human. Fails are never softened.
+    let status = f.status;
+    let reasoning = f.reasoning;
+    const warnings: string[] = [];
+    const downgrade = (why: string) => {
+      if (status !== 'pass') return;
+      status = 'needs_review';
+      reasoning = `${reasoning ? `${reasoning} ` : ''}[Downgraded from pass: ${why}]`;
+    };
+    if (match.kind === 'ambiguous') {
+      warnings.push('ambiguous_quote');
+      downgrade(`the quote matches ${match.occurrences} places in the sheet, so it does not identify the supporting text`);
+    }
+    const unsupported = findUnsupportedNumbers(f.reasoning ?? '', [quote, rule.id, rule.citation, rule.title, rule.test, opts.projectFacts ?? '', sourceText]);
+    if (unsupported.length) {
+      warnings.push(`unsupported_numbers:${unsupported.join(',')}`);
+      downgrade(`the reasoning relies on ${unsupported.join(', ')}, which is not found in the sheet, rule or project facts`);
+    }
+
     findings.push({
       ruleId: rule.id,
       category: rule.category,
       title: rule.title,
       citation: rule.citation,
       severity: rule.severity,
-      status: f.status,
+      status,
       evidenceQuote: quote,
       confidence: Math.round(f.confidence * 100) / 100,
-      suggestedFix: f.status === 'pass' ? '' : f.suggestedFix,
-      reasoning: f.reasoning,
+      suggestedFix: status === 'pass' ? '' : f.suggestedFix,
+      reasoning,
+      evidence: { sheetId: opts.sheetId, match: match.kind, occurrences: match.occurrences, start: match.start ?? 0, end: match.end ?? 0 },
+      ...(warnings.length ? { warnings } : {}),
+      ...(status !== f.status ? { downgradedFrom: f.status as 'pass' } : {}),
     });
   }
   for (const r of rules) {
@@ -230,7 +272,8 @@ export async function evaluateSheet(sheet: PlanSheetInput, meta: ProjectMeta, ru
     await opts.onProgress?.(done, batches.length);
   }
 
-  const { findings, rejected } = validateFindings(raw, rules, sheet.text);
+  const projectFacts = `${meta.stories} stories; ${meta.areaSqft} sq ft; occupancy ${meta.occupancy.join(', ')}; ${meta.constructionType}`;
+  const { findings, rejected } = validateFindings(raw, rules, sheet.text, { sheetId: sheet.sheetId, projectFacts });
   const order = { fail: 0, needs_review: 1, pass: 2 } as const;
   const sev = { critical: 0, high: 1, medium: 2, low: 3 } as const;
   findings.sort((a, b) => order[a.status] - order[b.status] || sev[a.severity] - sev[b.severity]);
