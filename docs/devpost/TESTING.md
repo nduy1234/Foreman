@@ -1,17 +1,17 @@
 # Testing instructions for judges
 
-**Install link:** `<paste from Developer Console → Distribution>`
+**Install link:** [Install Foreman](https://developer.atlassian.com/console/install/53d4112c-bcbe-4a7e-ade7-a44df94a6995?signature=AYABeEyC7dCU5eczu0bAGe4ERHsAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBcLULgvCouhEq9My1pQSXfwAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDG%2BjdGWeVkMu0tiCUQIBEIA7PkI0eQ9bzDT%2B9KEc8y%2FhDlDGCemvs9n84Yden0JlfPStxJVkQIrt5EtCSjWF2tJQYGmJIb19dwIYzSoAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgFVu32YubeZPi0rq8U7oY3GAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMBpAlyWEcGXxIKpCNAgEQgDvfUiWi6P47g8R8DgcWUlc63oU50EQ5EAMFSANI0O%2FGSOR1pnvO%2FMUiSTV5ZsdtgNR4DPjWKa6IKu35awAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAeKTAAJ7dDaLaGobV9DL3Z8AAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAzrCrQVfnuxeyWjGZkCARCAO12GnwE%2B0%2B6n%2BEMpOnBUPyj7ZMMs%2B4Lzps1GfnK4gAIoZZNndgjcmHHR1spw%2FHOLnKtYIEHlAOBcvn0QAgAAAAAMAAAQAAAAAAAAAAAAAAAAAKlHSkHqo47NUBWQEo6MGnf%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADICw0anulD3dEpL7LjXij9ENRVaJZB30t53blX3uy%2BIzYFa84LseVRLheYkANUGEJvOy0kdMFm%2F6NVsic8WxkzxEs8%3D&product=jira&product=confluence) (installs on Jira **and** Confluence)
 
 **You need:**
 - An Atlassian Cloud site where you are an admin. A free site is fine.
-- Jira on that site. Confluence is optional and only needed to publish reports.
+- **Jira and Confluence** on that site (the link installs Foreman on both; new free sites can add Confluence in one click).
 - Rovo enabled (it's on by default on new sites).
 
 **Time:** about 10 minutes. No configuration, API keys or sample files are needed.
 
 ## Step 1: Install and load the demo (about 2 min)
 
-1. Open the install link, choose your site, and install on **Jira**. Optional: open the link again and install on **Confluence**.
+1. Open the install link, choose your site, and approve the permissions. Foreman installs on **Jira** and **Confluence**.
 2. In Jira, open any project and go to **Apps → Foreman**. Select **Allow access** once.
 3. Select **Load demo project**.
 

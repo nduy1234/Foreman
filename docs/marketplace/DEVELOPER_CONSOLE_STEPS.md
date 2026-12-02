@@ -16,7 +16,7 @@ Console: https://developer.atlassian.com/console/myapps/
    - **Terms of service / end-user terms URL:** a GitHub link to the repo README is fine for a hackathon.
    - **Support contact:** an email address or the GitHub issues URL.
    - **Personal data:** answer **Yes**. The app stores Atlassian account IDs in the audit log and in sign-offs. Point the answers to `DATA_HANDLING.md`.
-4. Under the products to install on, select **Jira** only. Confluence is optional in the manifest (`compatibility`), and requiring both would block sites without Confluence.
+4. Under the products to install on, **Jira + Confluence** is selected (done). The link then installs on both, so report publishing works out of the box. The trade-off is that sites without Confluence can't use this link; to cover those, switch to Jira only.
 5. Select **Save changes** and copy the **installation link**.
 6. Paste the link into the Devpost submission and into `README.md` under "Install".
 
