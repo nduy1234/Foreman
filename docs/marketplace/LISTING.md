@@ -46,7 +46,7 @@ Nothing changes without a person: Foreman proposes, you approve. It uses Atlassi
 (Forge LLMs), Forge SQL and Forge storage, with no outside servers.
 
 **Try it in two minutes:** open Foreman in any Jira project and select **Load demo project** to
-get a fully seeded mixed-use building, "Riverside Commons", with seven planted problems to find.
+get a fully seeded mixed-use building, "Riverside Commons", with seven planted problem scenarios to find.
 
 ## Links
 

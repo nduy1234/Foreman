@@ -12,7 +12,7 @@
 ## Step 1: Install and load the demo (about 2 min)
 
 1. Open the install link, choose your site, and approve the permissions. Foreman installs on **Jira** and **Confluence**.
-2. In Jira, open any project and go to **Apps → Foreman**. Select **Allow access** once.
+2. In Jira, open any project and open the **Foreman Command Center** tab in the project's tab bar (under **More** if hidden). A brand-new site first asks you to create a project; any template works. Select **Allow access** if asked.
 3. Select **Load demo project**.
 
 **Expected:** a progress checklist runs for about 60–90 s. When it finishes, project **FMD "Riverside Commons"** (a 5-storey mixed-use building) exists, containing:
@@ -25,20 +25,20 @@ If you reload during the seed, select **Resume loading demo project**.
 
 ## Step 2: Find the risks and approve a fix (about 3 min)
 
-1. In the Command Center, select **Run monitor now**.
+1. Select **Open FMD Command Center**, then **Run monitor**.
 2. Open **Approval queue**, read the proposal for the framing inspection, and select **Approve**.
 
 **Expected after the scan:**
 - The **risk score** is above 0, and the **heatmap** is hottest at Level 2 and MEP.
 - The **timeline** shows the critical path.
-- **Problems** lists the 7 planted issues:
+- **8 open problems** (verified on a fresh site: risk 58, 8 proposals waiting), covering the 7 planted scenarios:
   - framing inspection I5 booked before the slab inspection I4 passes;
   - MEP permit stuck in review for 12 days;
   - rebar inspection I2 marked Passed while its report contradicts S-101;
   - RFI unanswered for 9 days;
   - contractor hasn't acknowledged an assignment;
   - foundation permit expires in 14 days;
-  - MEP rough-in waiting on an unapproved permit.
+  - MEP rough-in and fire sprinkler inspections waiting on unapproved permits (two problems).
 
 **Expected after approving:** the framing inspection is rescheduled in Jira and recorded under **Settings → Health check and recent activity**. A rejected proposal changes nothing.
 
@@ -46,13 +46,13 @@ If you reload during the seed, select **Resume loading demo project**.
 
 ### Code review
 
-Open the **Code Finding** for sheet A-201 in FMD and go to the issue panel's **Code review** tab. Run the review on **A-201**.
+Open the **Code Finding** for sheet A-201 in FMD (FMD-23 on a fresh site). Open the Foreman panel with the **Apps** button under the title → **Evidence & Code Review**, then the **Code review** tab. Run the review on **A-201**.
 
 **Expected:** findings cite IBC sections and quote the sheet word for word, for example the 55 ft dead-end corridor against the 50 ft limit (IBC 1020.5).
 
 ### Verified report
 
-Open the **rebar inspection** (I2) and go to **Field evidence & report** → **Generate verified report**.
+Open the **rebar inspection** (FMD-6 on a fresh site), open the Foreman panel the same way, and go to **Field evidence & report** → **Generate verified report**.
 
 **Expected:**
 - Each checklist line has a verdict and links to its evidence.

@@ -21,7 +21,7 @@ Tick every box on a **fresh site** installed from the production install link
 - [ ] Install on Confluence as well, from the same link.
 - [ ] The lifecycle trigger runs: SQL migrations apply on first use, and Diagnostics → Health check is all green.
 
-### Command Center (Jira → any project → Apps → Foreman)
+### Command Center (Jira → any project → Foreman Command Center tab, under More if hidden)
 
 - [ ] The first open asks for **Allow access** once, and the screen then loads with no error.
 - [ ] The onboarding checklist appears. Select **Load demo project**; the progress steps finish.
@@ -31,7 +31,7 @@ Tick every box on a **fresh site** installed from the production install link
 
 ### Monitor
 
-- [ ] **Run monitor now** finds the planted problems A–G:
+- [ ] **Run monitor** finds the planted problems A–G (8 open problems; G fires on two inspections):
   - A: framing inspection before the slab inspection passes
   - B: permit stuck in review
   - C: rebar report contradicts S-101

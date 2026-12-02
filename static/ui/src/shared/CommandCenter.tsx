@@ -342,9 +342,9 @@ function Onboarding({
               <span className="fm-sr">{it.done ? ' (done)' : ' (to do)'}</span>
               <p className="fm-muted fm-nomargin">{it.body}</p>
               {it.action && !it.done && <div className="fm-actions">{it.action}</div>}
-              {i === 0 && !it.done && (
+              {i === 0 && (!it.done || projectKey !== 'FMD') && (
                 <div className="fm-mt-s">
-                  <DemoLoader currentProjectKey={projectKey} compact />
+                  <DemoLoader currentProjectKey={projectKey} compact onReady={onChanged} />
                 </div>
               )}
             </div>

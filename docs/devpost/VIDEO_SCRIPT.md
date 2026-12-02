@@ -21,8 +21,8 @@ Upload to YouTube as **Public**.
 |---|---|---|---|---|
 | 1 | 0:00 | Title card | "Foreman: the AI operating layer for construction" on a dark background | — |
 | 2 | 0:05 | Problem b-roll / slides | Three cards: *Failed inspection → re-inspection fee + idle crew* · *Permit stuck in review → every trade slips* · *Report disagrees with plans → defect gets buried* | Delays here cost real money |
-| 3 | 0:30 | Jira project → Apps → Foreman | Onboarding checklist; click **Load demo project**; progress steps (speed-ramp 4×) | Zero setup: one click |
-| 4 | 0:50 | Command Center overview | Risk score, heatmap (Level 2 / MEP hot), open problems list | 7 planted problems found |
+| 3 | 0:30 | Jira project → Foreman Command Center tab | Onboarding checklist; click **Load demo project**; progress steps (speed-ramp 4×) | Zero setup: one click |
+| 4 | 0:50 | Command Center overview | Risk score, heatmap (Level 2 / MEP hot), open problems list | 8 problems found |
 | 5 | 1:05 | Timeline | Hover I5 bar sitting before I4; red sequence marker; P1 expiry flag | Critical path |
 | 6 | 1:20 | Issue → Code review | A-201 findings; zoom in on the IBC 1020.5 citation and the verbatim quote "55 ft dead-end corridor" | Cited. Quoted. Verified. |
 | 7 | 1:40 | Issue I2 → Field evidence & report | Split view: click "Bar size and spacing" → photo and note highlight; red **conflict** chip (#4 @ 18 in. vs #5 @ 12 in.) | Evidence, not guesses |
@@ -54,7 +54,7 @@ Riverside Commons, a five-storey mixed-use building, with permits, inspections, 
 and field evidence.
 
 **[0:50 – Monitor]**
-The monitor scans the project every hour. It has found seven problems. The framing inspection is
+The monitor scans the project every hour. It has found eight problems. The framing inspection is
 booked before the slab inspection has passed. The MEP permit has been stuck in review for twelve
 days. The foundation permit expires in two weeks. The heatmap shows where the risk sits, at
 Level 2 and in MEP, and the timeline shows the critical path.

@@ -32,7 +32,16 @@ async function commandCenterPath(projectKey: string): Promise<string> {
 }
 
 /** `compact`: used inside the onboarding checklist (no own heading; steps appear once loading starts). */
-export function DemoLoader({ currentProjectKey, compact = false }: { currentProjectKey: string | null; compact?: boolean }) {
+export function DemoLoader({
+  currentProjectKey,
+  compact = false,
+  onReady,
+}: {
+  currentProjectKey: string | null;
+  compact?: boolean;
+  /** Called once the demo finishes loading, so parents can refresh their state. */
+  onReady?: () => void;
+}) {
   const [status, setStatus] = useState<DemoStatus | null>(null);
   const [running, setRunning] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -59,7 +68,10 @@ export function DemoLoader({ currentProjectKey, compact = false }: { currentProj
           break;
         }
         setMessage(r.message);
-        if (r.step === null || r.status.loaded) break;
+        if (r.step === null || r.status.loaded) {
+          if (r.status.loaded) onReady?.();
+          break;
+        }
       }
     } catch (e) {
       setError(String(e));

@@ -1,7 +1,7 @@
 # Developer Console steps (done by the app owner)
 
 Only the app owner can do these steps; they can't be scripted. The production environment is
-already deployed (v2.2.0, eligible for **Runs on Atlassian**).
+already deployed (v2.3.0, eligible for **Runs on Atlassian**).
 
 App: `ari:cloud:ecosystem::app/53d4112c-bcbe-4a7e-ade7-a44df94a6995`
 Console: https://developer.atlassian.com/console/myapps/
@@ -25,7 +25,7 @@ Console: https://developer.atlassian.com/console/myapps/
 
 ## 2. Check the production environment
 
-- Go to **Environments → Production**. The deployed version should be 2.2.0 and the badge should say **Runs on Atlassian**.
+- Go to **Environments → Production**. The deployed version should be 2.3.0 and the badge should say **Runs on Atlassian**.
 - **Permissions:** the scope list should match `manifest.yml` (19 scopes, no egress).
 - **Rovo:** the agent, 6 actions, 3 skills and the MCP server all appear under modules.
 
@@ -35,7 +35,7 @@ Console: https://developer.atlassian.com/console/myapps/
 2. In the site's **Admin**, make sure Rovo is enabled under *Settings → Atlassian Intelligence / Rovo*. New Cloud sites have it on by default.
 3. Open the install link as the site admin, choose the site, and choose **Jira**. Approve the permissions.
 4. Optional: install on **Confluence** from the same link so reports can be published.
-5. In Jira, open any project, then go to **Apps → Foreman**. Select **Allow access** once; this is the user consent for Teamwork Graph and asUser calls.
+5. In Jira, open any project (create one first on a brand-new site), then open the **Foreman Command Center** tab in the project's tab bar (under **More** if hidden). Select **Allow access** once; this is the user consent for Teamwork Graph and asUser calls.
 6. Select **Load demo project**. This creates project `FMD` with about 40 work items, fields, links, plan sheets and evidence, all in roughly 60–90 s.
 7. Then walk through the flow in `docs/QA_CHECKLIST.md` (section B).
 
