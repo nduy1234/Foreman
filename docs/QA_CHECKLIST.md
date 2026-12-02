@@ -6,7 +6,7 @@ Tick every box on a **fresh site** installed from the production install link
 ## A. Build gates (local, before every production deploy)
 
 - [ ] `npm run typecheck` is clean (`npm run predeploy` runs typecheck, tests and the UI build together).
-- [ ] `npm test`: all 124 tests pass.
+- [ ] `npm test`: all 243 tests pass.
 - [ ] `npm run lint` shows no errors.
 - [ ] `npm --prefix static/ui run build` builds both bundles.
 - [ ] `npx forge deploy -e production` succeeds and the Developer Console shows **Runs on Atlassian**.

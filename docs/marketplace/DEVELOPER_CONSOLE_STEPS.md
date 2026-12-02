@@ -1,7 +1,7 @@
 # Developer Console steps (done by the app owner)
 
 Only the app owner can do these steps; they can't be scripted. The production environment is
-already deployed (v2.1.0, eligible for **Runs on Atlassian**).
+already deployed (v2.2.0, eligible for **Runs on Atlassian**).
 
 App: `ari:cloud:ecosystem::app/53d4112c-bcbe-4a7e-ade7-a44df94a6995`
 Console: https://developer.atlassian.com/console/myapps/
@@ -25,7 +25,7 @@ Console: https://developer.atlassian.com/console/myapps/
 
 ## 2. Check the production environment
 
-- Go to **Environments → Production**. The deployed version should be 2.1.0 and the badge should say **Runs on Atlassian**.
+- Go to **Environments → Production**. The deployed version should be 2.2.0 and the badge should say **Runs on Atlassian**.
 - **Permissions:** the scope list should match `manifest.yml` (19 scopes, no egress).
 - **Rovo:** the agent, 6 actions, 3 skills and the MCP server all appear under modules.
 

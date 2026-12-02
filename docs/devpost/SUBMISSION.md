@@ -71,7 +71,7 @@ portal records to the graph.
 - **Teamwork Graph.**
   - Reads curated queries `asUser`, so results respect each user's permissions.
   - Writes through `graph:connector` + `graph.setObjects`.
-- **Quality.** 124 Vitest tests. Retries are automatic: Forge's own retry mechanism
+- **Quality.** 243 Vitest tests, including golden plan-review cases. Retries are automatic: Forge's own retry mechanism
   (`InvocationError`) for rate limits and server errors in background jobs, and backoff on Jira
   and Teamwork Graph calls. Every resolver returns a readable error instead of a stack trace.
 
@@ -102,7 +102,7 @@ images, and a Marketplace listing.
 
 | Criterion | Where it shows |
 |---|---|
-| **Technological implementation** | No hardcoded demo path: the monitor runs real detectors over live Jira data (`src/services/monitor/detect.ts`); code review runs real rules over real sheet text (`src/services/planReview.ts`, `src/rules/*.json`). Supporting pieces: queued long jobs with platform retries (`src/consumers/jobs.ts`, `src/lib/errors.ts`), 10 SQL migrations (`src/lib/db.ts`) and 124 tests (`test/`). Edit any work item and the next scan reflects it. |
+| **Technological implementation** | No hardcoded demo path: the monitor runs real detectors over live Jira data (`src/services/monitor/detect.ts`); code review runs real rules over real sheet text (`src/services/planReview.ts`, `src/rules/*.json`). Supporting pieces: queued long jobs with platform retries (`src/consumers/jobs.ts`, `src/lib/errors.ts`), 10 SQL migrations (`src/lib/db.ts`) and 243 tests (`test/`). Edit any work item and the next scan reflects it. |
 | **Design** | One product across Jira, Rovo and MCP. The Command Center (onboarding checklist, risk, heatmap, timeline, approval queue, digest) is in `static/ui/src/shared/CommandCenter.tsx`. The evidence split view is in `EvidenceReport.tsx`. Skeletons and empty and error states throughout; keyboard and screen-reader support; table alternatives for charts. |
 | **Potential impact** | Built for general contractors, owner's reps and project managers running permit-heavy work. It targets the delays that cost money: failed inspections, re-inspection fees, idle crews and expired permits. The demo plants 7 such problems, and Foreman finds all of them. |
 | **Innovation** | Code citations backed by verbatim quotes, which an LLM can't fake. Evidence-linked reports that flag contradictions. Teamwork Graph used for *why* (decisions, specs), not just *what*. One toolset served as Jira UI, a Rovo agent and an MCP server, with every change approved by a person. |
