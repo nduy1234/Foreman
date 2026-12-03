@@ -206,9 +206,11 @@ For EVERY rule return one entry:
   no paraphrase, no added words). Use an empty string only for not_applicable.
 - confidence: 0 to 1.
 - suggestedFix: for fail or needs_review, one concrete sentence telling the designer what to change or clarify.
-- reasoning: one short sentence with the numbers you compared (for example "40 in. < 44 in. required for 112 occupants").
+- reasoning: one short sentence with the numbers you compared, provided vs required (for example "30 in. provided < 36 in. required").
 
-Use only the sheet text and project facts given. Do not invent dimensions. Do the arithmetic explicitly.
+Judge each rule only by its own test. A requirement that belongs to a different rule never makes this rule fail;
+that rule reports it. Use only the sheet text and project facts given. Do not invent dimensions. Do the arithmetic
+explicitly, and make the status agree with it: if the provided value meets the required value, the status is not "fail".
 This is review guidance for the project team, not a legal determination.`;
 
 export function buildUserPrompt(sheet: PlanSheetInput, meta: ProjectMeta, rules: Rule[], contextNotes: string[] = []): string {
@@ -276,6 +278,6 @@ export async function evaluateSheet(sheet: PlanSheetInput, meta: ProjectMeta, ru
   const { findings, rejected } = validateFindings(raw, rules, sheet.text, { sheetId: sheet.sheetId, projectFacts });
   const order = { fail: 0, needs_review: 1, pass: 2 } as const;
   const sev = { critical: 0, high: 1, medium: 2, low: 3 } as const;
-  findings.sort((a, b) => order[a.status] - order[b.status] || sev[a.severity] - sev[b.severity]);
+  findings.sort((a, b) => order[a.status] - order[b.status] || sev[a.severity] - sev[b.severity] || b.confidence - a.confidence);
   return { sheetId: sheet.sheetId, rulesChecked: rules.length, findings, rejected, usage, model };
 }

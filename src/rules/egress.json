@@ -18,7 +18,7 @@
     "severity": "high",
     "disciplines": ["Architectural"],
     "appliesWhen": {},
-    "test": "Pass if the egress width of doors, corridors and other components (other than stairs) is at least 0.2 in. per occupant served, using the stated occupant load. Fail if the documented width is less.",
+    "test": "Pass if the clear width shown for corridors and doors (components other than stairs) is at least the required capacity width, computed as stated occupant load x 0.2 in. Fail if the shown width is less than occupant load x 0.2 in. This is a capacity check only: the 44 in. minimum corridor width is a separate rule (EGR-1020.3), so never fail this rule for it.",
     "evidenceHints": ["occupant load", "clear width", "corridor"]
   },
   {
