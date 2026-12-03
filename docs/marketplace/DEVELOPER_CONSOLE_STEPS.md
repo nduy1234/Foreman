@@ -25,7 +25,7 @@ Console: https://developer.atlassian.com/console/myapps/
 
 ## 2. Check the production environment
 
-- Go to **Environments → Production**. The deployed version should be 2.4.0 and the badge should say **Runs on Atlassian**.
+- Go to **Environments → Production**. The deployed version should be 2.5.0 and the badge should say **Runs on Atlassian**.
 - **Permissions:** the scope list should match `manifest.yml` (19 scopes, no egress).
 - **Rovo:** the agent, 6 actions, 3 skills and the MCP server all appear under modules.
 

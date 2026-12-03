@@ -29,7 +29,7 @@ It does all of this in Jira, in Rovo chat, or from any MCP client.
 
 ```bash
 npm install && npm --prefix static/ui install
-npm run predeploy          # typecheck + 243 tests + UI build
+npm run predeploy          # typecheck + 244 tests + UI build
 npx forge deploy           # development
 npx forge deploy -e production
 npm --prefix static/ui run preview:mock   # UI harness on :5199 with fixtures (npx tsx scripts/ui-fixtures.ts first)

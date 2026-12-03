@@ -153,6 +153,15 @@ describe('golden: ambiguous and weakly supported findings are handled conservati
     expect(f.downgradedFrom).toBeUndefined();
   });
 
+  it('shows a low-confidence FAIL as needs_review and keeps a confident one', () => {
+    const quote = 'Corridor clear width: 40 in. minimum at all residential corridors.';
+    const low = only([finding({ ruleId: 'EGR-1020.3', status: 'fail', confidence: 0.3, evidenceQuote: quote, reasoning: 'Maybe narrow.' })]);
+    expect(low).toMatchObject({ status: 'needs_review', downgradedFrom: 'fail', warnings: ['low_confidence_fail'] });
+    expect(low.reasoning).toMatch(/only 30% confident/);
+    const high = only([finding({ ruleId: 'EGR-1020.3', status: 'fail', confidence: 0.6, evidenceQuote: quote, reasoning: '40 in. < 44 in.' })]);
+    expect(high.status).toBe('fail');
+  });
+
   it('downgrades a PASS whose reasoning asserts a number found nowhere', () => {
     const f = only([
       finding({

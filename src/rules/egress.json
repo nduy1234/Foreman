@@ -73,7 +73,7 @@
     "severity": "high",
     "disciplines": ["Architectural"],
     "appliesWhen": {},
-    "test": "Pass if corridors serving an occupant load of 50 or more are at least 44 in. clear (36 in. allowed only where the occupant load served is less than 50). Fail if a corridor serving 50 or more occupants is shown narrower than 44 in.",
+    "test": "Pass if corridors serving an occupant load of 50 or more are at least 44 in. clear (36 in. allowed only where the occupant load served is less than 50). Treat the stated story occupant load as the load served by that story's corridors unless the sheet states a lower load for a specific corridor. Fail if a corridor is shown narrower than 44 in. on a story whose occupant load is 50 or more.",
     "evidenceHints": ["corridor clear width", "corridor"]
   },
   {

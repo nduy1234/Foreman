@@ -38,7 +38,7 @@ export interface ReviewFinding {
   /** Machine-readable cautions, e.g. "ambiguous_quote", "unsupported_numbers:44,112". */
   warnings?: string[];
   /** Set when validation softened the model's status (only ever pass -> needs_review). */
-  downgradedFrom?: 'pass';
+  downgradedFrom?: 'pass' | 'fail';
 }
 
 export interface EvidenceReference {
@@ -111,6 +111,9 @@ export interface ValidateOptions {
   projectFacts?: string;
 }
 
+/** Fails below this model confidence are shown as needs_review. */
+export const LOW_CONFIDENCE_FAIL = 0.6;
+
 export function validateFindings(
   raw: LlmFinding[],
   rules: Rule[],
@@ -166,6 +169,13 @@ export function validateFindings(
       downgrade(`the reasoning relies on ${unsupported.join(', ')}, which is not found in the sheet, rule or project facts`);
     }
 
+    // A fail the model itself is unsure of is shown as needs_review, so a guess never reads as a violation.
+    if (status === 'fail' && f.confidence < LOW_CONFIDENCE_FAIL) {
+      status = 'needs_review';
+      warnings.push('low_confidence_fail');
+      reasoning = `${reasoning ? `${reasoning} ` : ''}[Shown as needs review: the model was only ${Math.round(f.confidence * 100)}% confident in a fail]`;
+    }
+
     findings.push({
       ruleId: rule.id,
       category: rule.category,
@@ -179,7 +189,7 @@ export function validateFindings(
       reasoning,
       evidence: { sheetId: opts.sheetId, match: match.kind, occurrences: match.occurrences, start: match.start ?? 0, end: match.end ?? 0 },
       ...(warnings.length ? { warnings } : {}),
-      ...(status !== f.status ? { downgradedFrom: f.status as 'pass' } : {}),
+      ...(status !== f.status ? { downgradedFrom: f.status as 'pass' | 'fail' } : {}),
     });
   }
   for (const r of rules) {
@@ -200,7 +210,7 @@ You check one plan sheet against a list of code rules. Each rule has an id, a ci
 For EVERY rule return one entry:
 - status "fail": the sheet text shows something that violates the test.
 - status "pass": the sheet text shows something that satisfies the test.
-- status "needs_review": the sheet addresses the topic but the text is ambiguous or incomplete.
+- status "needs_review": the sheet addresses the topic but a value the test needs is missing or ambiguous.
 - status "not_applicable": the sheet does not address the rule at all.
 - evidenceQuote: copy the exact words from the sheet text that support your status (one sentence or line, verbatim,
   no paraphrase, no added words). Use an empty string only for not_applicable.
@@ -210,7 +220,9 @@ For EVERY rule return one entry:
 
 Judge each rule only by its own test. A requirement that belongs to a different rule never makes this rule fail;
 that rule reports it. Use only the sheet text and project facts given. Do not invent dimensions. Do the arithmetic
-explicitly, and make the status agree with it: if the provided value meets the required value, the status is not "fail".
+explicitly, and make the status agree with it: if the provided value meets the required value, the status is not "fail";
+if the stated values violate the test, the status is "fail". Never fail a rule on a guess about a value the sheet
+does not state; use "needs_review" for that.
 This is review guidance for the project team, not a legal determination.`;
 
 export function buildUserPrompt(sheet: PlanSheetInput, meta: ProjectMeta, rules: Rule[], contextNotes: string[] = []): string {
